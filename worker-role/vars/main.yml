@@ -1,0 +1,3 @@
+---
+# vars file for worker-role
+Join_Endpoint: "172.31.12.139:6443"

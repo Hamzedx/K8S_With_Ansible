@@ -1,0 +1,52 @@
+# tasks file for master
+- name: Initialize Kubernetes cluster
+  ansible.builtin.command: >
+    kubeadm init
+    --apiserver-advertise-address={{ k8s_master_ip }}
+    --pod-network-cidr={{ k8s_pod_network_cidr }}
+  args:
+    creates: /etc/kubernetes/admin.conf
+  register: kubeadm_init_output
+
+
+- name: Create .kube directory
+  ansible.builtin.file:
+    path: "{{ k8s_user_home }}/.kube"
+    state: directory
+    owner: "{{ k8s_user }}"
+    group: "{{ k8s_user_group }}"
+    mode: '0755'
+
+- name: Copy admin.conf to .kube/config
+  ansible.builtin.copy:
+    src: /etc/kubernetes/admin.conf
+    dest: "{{ k8s_user_home }}/.kube/config"
+    remote_src: true
+    owner: "{{ k8s_user }}"
+    group: "{{ k8s_user_group }}"
+    mode: '0600'
+
+- name: Download Calico manifest
+  ansible.builtin.get_url:
+    url: https://raw.githubusercontent.com/projectcalico/calico/v3.29.0/manifests/calico.yaml
+    dest: /tmp/calico.yaml
+    mode: '0644'
+
+- name: Apply Calico CNI manifest
+  ansible.builtin.command: kubectl apply -f /tmp/calico.yaml
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+
+- name: Print kubeadm init output
+  ansible.builtin.debug:
+    var: kubeadm_init_output.stdout_lines
+  when: kubeadm_init_output.changed
+
+- name: Generate kubeadm join command
+  ansible.builtin.command: kubeadm token create --print-join-command
+  register: join_command_output
+  changed_when: false
+
+- name: Save join command as a fact for workers
+  ansible.builtin.set_fact:
+    k8s_join_command: "{{ join_command_output.stdout }}"

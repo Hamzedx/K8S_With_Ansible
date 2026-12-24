@@ -1,0 +1,11 @@
+---
+# handlers file for comman
+- name: Apply sysctl params
+  ansible.builtin.command: sysctl --system
+  changed_when: false
+
+- name: Restart and enable containerd service
+  ansible.builtin.systemd:
+    name: containerd
+    state: restarted
+    enabled: true

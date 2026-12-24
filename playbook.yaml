@@ -1,0 +1,14 @@
+- hosts: all
+  become: true
+  roles:
+    - { role: common, tags: ['common'] }
+
+- hosts: master
+  become: true
+  roles:
+    - { role: master, tags: ['master'] }
+- hosts: worker_nodes
+  become: true
+  roles:
+    - { role: worker-role, tags: ['workers'] }
+  

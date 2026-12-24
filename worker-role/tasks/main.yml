@@ -1,0 +1,6 @@
+---
+# tasks file for worker-role
+- name: Join worker node to Kubernetes cluster
+  ansible.builtin.command: "{{ hostvars['master']['k8s_join_command'] }}"
+  args:
+    creates: /etc/kubernetes/kubelet.conf

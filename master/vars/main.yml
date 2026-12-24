@@ -1,0 +1,12 @@
+---
+# vars file for master
+# Kubernetes Cluster Settings
+k8s_version: "v1.29"
+k8s_master_ip: "172.31.12.139"
+k8s_pod_network_cidr: "192.168.0.0/16"
+k8s_init_log_path: "/tmp/kubeadm_init.log"
+
+# Kubeconfig User Settings
+k8s_user: "root"
+k8s_user_group: "root"
+k8s_user_home: "/root"

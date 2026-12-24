@@ -1,0 +1,29 @@
+---
+# vars file for comman
+k8s_version: "v1.29"
+k8s_repo_baseurl: "https://pkgs.k8s.io/core:/stable:/{{ k8s_version }}/rpm/"
+k8s_repo_gpgkey: "https://pkgs.k8s.io/core:/stable:/{{ k8s_version }}/rpm/repodata/repomd.xml.key"
+
+# Packages
+docker_ce_repo_url: "https://download.docker.com/linux/centos/docker-ce.repo"
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+
+k8s_packages:
+  - kubelet
+  - kubeadm
+  - kubectl
+
+k8s_exclude_packages:
+  - kubelet
+  - kubeadm
+  - kubectl
+  - cri-tools
+  - kubernetes-cni
+
+# Kernel modules
+k8s_kernel_modules:
+  - overlay
+  - br_netfilter
